@@ -25,5 +25,5 @@ git push
 ## Contents rules
 
 - Only the results page lives here, not the PlanCheck code or data.
-- CubiCasa5k images (CC BY-NC 4.0) are limited to the examples already on the page.
+- No CubiCasa5k images (CC BY-NC 4.0); the page shows only our synthetic drawings.
 - No API keys or private drawings.
