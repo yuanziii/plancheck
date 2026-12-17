@@ -128,13 +128,15 @@ small{color:var(--mute);font-size:13px}
 </div></section>
 
 <section class="band" id="learn" style="background:var(--panel)"><div class="in"><h2>Learning from labeled plans: the framework improves itself</h2>
-<p>A separate set of 168 labeled CubiCasa5k floor plans was used as a training set (no overlap with the 111 test plans above, same requirement setup). The framework learned three things from it and was then compared against the non-learning version on the same 111 test plans. All runs use Claude Haiku.</p>
+<p>A separate set of 168 labeled CubiCasa5k floor plans was used as a training set (no overlap with the 111 test plans above, same requirement setup). The framework learned three things from it and was then compared, on the same 111 test plans and with the same scoring, against the original end-to-end approach, the extraction pipeline and the non-learning framework. All runs use Claude Haiku.</p>
 <ul>
 <li><b>Learned allocation</b>: for each requirement family, five ways of deciding were tried on the training plans: the AI only reads the drawing and Python decides; the AI decides directly; both paths run and only findings both report are kept; findings from either path are kept; disagreements go to an AI zoomed re-read. Scoring counts one missed violation as two false alarms, and ties go to the cheaper option.</li>
 <li><b>Learned lessons</b>: the errors on the training plans (what the system said versus the human labels) were given to Claude Sonnet, which distilled them into checklists for each role, added to the prompts.</li>
 <li><b>Retrieved examples</b>: for each test plan, the 2 most similar training plans are retrieved and shown to the model with their correct room lists and correct findings.</li>
 </ul>
 <div class="scroll"><table><thead><tr><th>Approach (automatic decisions only)</th><th>Mean F1, violating plans</th><th>Exactly correct list (111)</th><th>Missed approval (75)</th><th>Compliant plans with false alarms (36)</th><th>Correct / false alarm / missed</th><th>Test cost</th></tr></thead><tbody>
+<tr><td>End-to-end (direct reading), no learning</td><td>0.800</td><td>71 (64.0%)</td><td>6 (8.0%)</td><td>11 (30.6%)</td><td>91 / 45 / 12</td><td>$0.09</td></tr>
+<tr><td>Extraction pipeline, no learning</td><td>0.821</td><td>64 (57.7%)</td><td>4 (5.3%)</td><td>15 (41.7%)</td><td>92 / 51 / 11</td><td>$0.12</td></tr>
 <tr><td>Framework, no learning</td><td>0.828</td><td>73 (65.8%)</td><td>5 (6.7%)</td><td>12 (33.3%)</td><td>92 / 41 / 11</td><td>$0.28</td></tr>
 <tr><td>Learned allocation only</td><td>0.823</td><td>71 (64.0%)</td><td>7 (9.3%)</td><td>13 (36.1%)</td><td>89 / 37 / 14</td><td>$0.24</td></tr>
 <tr><td>Learned lessons only</td><td>0.832</td><td>84 (75.7%)</td><td>9 (12.0%)</td><td>6 (16.7%)</td><td>86 / 16 / 17</td><td>$0.28</td></tr>
@@ -152,6 +154,7 @@ small{color:var(--mute);font-size:13px}
 <ul>
 <li><b>Retrieved examples help most</b>: false alarms drop from 41 to 24 with no extra misses, and results improve with more training plans.</li>
 <li><b>Learned lessons cut both ways</b>: the training errors were mostly false alarms, so the distilled lessons mostly say "don't report unless sure". On the test set false alarms fall to 16 and only 6 compliant plans get a false alarm, but misses rise from 11 to 17. In plan review a missed violation is the more dangerous error, so lessons alone are not worth it, and when all three are combined this bias outweighs the benefit of the examples. Next step: weight misses by their cost when distilling lessons.</li>
+<li><b>Against the original two approaches</b>: with retrieved examples the framework reaches F1 0.862, against 0.800 for end-to-end and 0.821 for the pipeline, and makes 24 false findings against 45 and 51 while missing the same number of violations (11 vs 12 and 11). Its test cost is about 3.5 times end-to-end alone ($0.33 vs $0.09), still about $0.003 per plan. Learned lessons alone cut false findings furthest (16) but miss more violations (17) than either original approach.</li>
 <li><b>The learned allocation</b> matches the hand-designed framework's accuracy (the gap is within run-to-run noise) at 12% lower test cost, and produces an allocation table that can be explained.</li>
 <li>Total spend for this section was about $3.85 (including $0.91 to find the scale of the training plans).</li>
 </ul>
